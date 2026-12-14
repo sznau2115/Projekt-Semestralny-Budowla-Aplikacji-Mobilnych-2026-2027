@@ -3,8 +3,8 @@ import ItemRow from './src/components/ItemRow';
 import { Item } from './src/types';
 
 const items: Item[] = [
-  { id: '1', name: 'Pierwszy przedmiot', dateAcquired: `2026-10-18`},
-  { id: '2', name: 'Drugi przedmiot', dateAcquired: new Date().toISOString().split('T')[0] },
+  { id: '1', parentID: 'c1', name: 'Pierwszy przedmiot', valueMinor: 12500, dateAcquired: '2026-10-18' },
+  { id: '2', parentID: 'c1', name: 'Drugi przedmiot', valueMinor: 4999, dateAcquired: '2026-10-20' },
 ];
 
 export default function App() {

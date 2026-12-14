@@ -1,4 +1,3 @@
-// src/domain/validation.ts
 import { parseMoneyToMinor } from "./money";
 
 export type ItemFormInput = {
@@ -32,4 +31,46 @@ function isRealDate(text: string): boolean {
         date.getUTCMonth() === m - 1 &&
         date.getUTCDate() === d
     );
+}
+
+export function validateItemInput(input: ItemFormInput): ValidationResult {
+    const errors: FieldErrors = {};
+
+    const name = input.name.trim();
+    if (name === "") {
+        errors.name = "Nazwa jest wymagana.";
+    }
+
+    const rawValue = input.value.trim();
+    let valueMinor = 0;
+    if (rawValue === "") {
+        errors.value = "Wartość jest wymagana.";
+    } else if (rawValue.startsWith("-")) {
+        errors.value = "Wartość nie może być ujemna."; // BR-01
+    } else {
+        const parsed = parseMoneyToMinor(rawValue);
+        if (parsed === null) {
+            errors.value = "Podaj poprawną kwotę, np. 12,50.";
+        } else {
+            valueMinor = parsed;
+        }
+    }
+
+    if (!isRealDate(input.dateAcquired)) {
+        errors.dateAcquired = "Podaj poprawną datę w formacie RRRR-MM-DD.";
+    }
+
+    const parentId = input.parentId;
+    if (parentId === null) {
+        errors.parentId = "Wybierz kolekcję.";
+    }
+
+    if (parentId === null || Object.keys(errors).length > 0) {
+        return { ok: false, errors };
+    }
+
+    return {
+        ok: true,
+        value: { name, valueMinor, dateAcquired: input.dateAcquired, parentId },
+    };
 }

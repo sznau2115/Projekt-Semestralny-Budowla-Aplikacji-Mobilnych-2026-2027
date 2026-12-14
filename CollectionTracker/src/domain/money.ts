@@ -9,3 +9,8 @@ export function parseMoneyToMinor(input: string): number | null {
 
   return Number.isSafeInteger(result) ? result : null;
 }
+export function formatMinor(minor: number): string {
+    const zloty = Math.floor(minor / 100);
+    const grosze = String(minor % 100).padStart(2, "0");
+    return `${zloty},${grosze}`;
+}

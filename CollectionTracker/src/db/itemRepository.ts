@@ -1,3 +1,4 @@
+// src/db/itemRepository.ts
 import { randomUUID } from "expo-crypto";
 import { Item } from "../types";
 import { ValidItem } from "../domain/validation";
@@ -9,6 +10,7 @@ type ItemRow = {
     name: string;
     value_minor: number;
     date_acquired: string;
+    photo_uri: string | null;
 };
 
 function toItem(row: ItemRow): Item {
@@ -18,10 +20,11 @@ function toItem(row: ItemRow): Item {
         name: row.name,
         valueMinor: row.value_minor,
         dateAcquired: row.date_acquired,
+        photoUri: row.photo_uri ?? undefined,
     };
 }
 
-const COLUMNS = "id, parent_id, name, value_minor, date_acquired";
+const COLUMNS = "id, parent_id, name, value_minor, date_acquired, photo_uri";
 
 export async function listItems(): Promise<Item[]> {
     const db = await getDb();
@@ -53,8 +56,15 @@ export async function createItem(valid: ValidItem): Promise<Item> {
     const db = await getDb();
     const id = randomUUID();
     await db.runAsync(
-        `INSERT INTO items (${COLUMNS}) VALUES (?, ?, ?, ?, ?)`,
-        [id, valid.parentId, valid.name, valid.valueMinor, valid.dateAcquired],
+        `INSERT INTO items (${COLUMNS}) VALUES (?, ?, ?, ?, ?, ?)`,
+        [
+            id,
+            valid.parentId,
+            valid.name,
+            valid.valueMinor,
+            valid.dateAcquired,
+            valid.photoUri ?? null,
+        ],
     );
     return { id, ...valid };
 }
@@ -63,9 +73,16 @@ export async function updateItem(id: string, valid: ValidItem): Promise<void> {
     const db = await getDb();
     await db.runAsync(
         `UPDATE items
-         SET parent_id = ?, name = ?, value_minor = ?, date_acquired = ?
+         SET parent_id = ?, name = ?, value_minor = ?, date_acquired = ?, photo_uri = ?
          WHERE id = ?`,
-        [valid.parentId, valid.name, valid.valueMinor, valid.dateAcquired, id],
+        [
+            valid.parentId,
+            valid.name,
+            valid.valueMinor,
+            valid.dateAcquired,
+            valid.photoUri ?? null,
+            id,
+        ],
     );
 }
 

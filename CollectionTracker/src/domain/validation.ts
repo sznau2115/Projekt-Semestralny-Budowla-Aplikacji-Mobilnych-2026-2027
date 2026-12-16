@@ -16,6 +16,7 @@ export type ValidItem = {
     valueMinor: number;
     dateAcquired: string;
     parentId: string;
+    photoUri?: string;
 };
 
 export type ValidationResult =

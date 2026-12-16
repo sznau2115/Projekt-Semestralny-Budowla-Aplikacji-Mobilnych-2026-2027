@@ -1,0 +1,109 @@
+import { useCallback, useState } from "react";
+import { Alert, Button, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+    Stack,
+    useFocusEffect,
+    useLocalSearchParams,
+    useRouter,
+} from "expo-router";
+import { getCollection } from "../../db/collectionRepository";
+import { deleteItem, listItemsByCollection } from "../../db/itemRepository";
+import { formatMinor } from "../../domain/money";
+import { sumValueMinor } from "../../domain/summary";
+import { Collection, Item } from "../../types";
+
+export default function CollectionDetailScreen() {
+    const router = useRouter();
+    const { id } = useLocalSearchParams<{ id: string }>();
+    const [collection, setCollection] = useState<Collection | null>(null);
+    const [items, setItems] = useState<Item[]>([]);
+
+    const load = useCallback(async () => {
+        const c = await getCollection(id);
+        const list = await listItemsByCollection(id);
+        setCollection(c);
+        setItems(list);
+    }, [id]);
+
+    useFocusEffect(
+        useCallback(() => {
+            load();
+        }, [load]),
+    );
+
+    function confirmDelete(item: Item) {
+        Alert.alert(item.name, "Co zrobić z tym przedmiotem?", [
+            { text: "Anuluj", style: "cancel" },
+            {
+                text: "Usuń",
+                style: "destructive",
+                onPress: async () => {
+                    await deleteItem(item.id);
+                    await load();
+                },
+            },
+        ]);
+    }
+
+    if (collection === null) {
+        return (
+            <View style={styles.empty}>
+                <Text>Nie znaleziono kolekcji.</Text>
+            </View>
+        );
+    }
+
+    return (
+        <FlatList
+            style={styles.screen}
+            contentContainerStyle={styles.content}
+            contentInsetAdjustmentBehavior="automatic"
+            data={items}
+            keyExtractor={(i) => i.id}
+            ListHeaderComponent={
+                <View>
+                    <Stack.Screen options={{ title: collection.name }} />
+                    {collection.description ? (
+                        <Text style={styles.description}>{collection.description}</Text>
+                    ) : null}
+                    <Text style={styles.summary}>
+                        {items.length} przedm. · razem {formatMinor(sumValueMinor(items))} zł
+                    </Text>
+                </View>
+            }
+            ListEmptyComponent={<Text>Brak przedmiotów w tej kolekcji.</Text>}
+            renderItem={({ item }) => (
+                <Pressable style={styles.row} onPress={() => confirmDelete(item)}>
+                    <Text style={styles.name}>{item.name}</Text>
+                    <Text>
+                        {formatMinor(item.valueMinor)} zł · {item.dateAcquired}
+                    </Text>
+                </Pressable>
+            )}
+            ListFooterComponent={
+                <View style={styles.footer}>
+                    <Button
+                        title="Dodaj przedmiot"
+                        onPress={() =>
+                            router.push({
+                                pathname: "/items/new",
+                                params: { collectionId: id },
+                            })
+                        }
+                    />
+                </View>
+            }
+        />
+    );
+}
+
+const styles = StyleSheet.create({
+    screen: { flex: 1, backgroundColor: "#f0f4ff" },
+    content: { padding: 16, paddingBottom: 48 },
+    empty: { flex: 1, padding: 16, backgroundColor: "#f0f4ff" },
+    description: { marginBottom: 8, color: "#445" },
+    summary: { fontSize: 16, fontWeight: "600", marginBottom: 12 },
+    row: { paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+    name: { fontSize: 18, fontWeight: "600" },
+    footer: { marginTop: 16 },
+});

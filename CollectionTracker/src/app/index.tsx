@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
-import { Button, FlatList, StyleSheet, Text, View } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { Button, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { router, useFocusEffect } from "expo-router";
 import {
     CollectionSummary,
     createCollection,
@@ -34,13 +34,18 @@ export default function CollectionListScreen() {
                 keyExtractor={(c) => c.id}
                 ListEmptyComponent={<Text>Brak kolekcji.</Text>}
                 renderItem={({ item }) => (
-                    <View style={styles.row}>
-                        <Text style={styles.name}>{item.name}</Text>
-                        <Text>
-                            {item.itemCount} przedm. · {formatMinor(item.totalValueMinor)} zł
-                        </Text>
-                    </View>
-                )}
+                    <Pressable
+                        style={styles.row}
+                            onPress={() =>
+                                router.push({ pathname: "/collections/[id]", params: { id: item.id } })
+                    }
+    >
+        <Text style={styles.name}>{item.name}</Text>
+        <Text>
+            {item.itemCount} przedm. · {formatMinor(item.totalValueMinor)} zł
+        </Text>
+    </Pressable>
+)}
             />
             <Button title="Dodaj testową kolekcję" onPress={addTestCollection} />
         </View>

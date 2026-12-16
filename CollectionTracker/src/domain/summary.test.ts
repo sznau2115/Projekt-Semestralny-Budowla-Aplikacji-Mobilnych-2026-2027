@@ -1,5 +1,5 @@
 import { sumValueMinor } from './summary';
-import { formatMinor } from './money';
+import { formatMinor, formatMoney } from './money';
 
 describe('sumValueMinor', () => {
   it('BR-02: sumuje wartości przedmiotów dokładnie', () => {
@@ -18,4 +18,15 @@ describe('formatMinor', () => {
     expect(formatMinor(50)).toBe('0,50');
     expect(formatMinor(0)).toBe('0,00');
   });
+});
+describe("formatMoney", () => {
+    it("grupuje tysiące niełamliwą spacją", () => {
+        expect(formatMoney(10005000)).toBe("100\u00A0050,00");
+        expect(formatMoney(123456789)).toBe("1\u00A0234\u00A0567,89");
+    });
+
+    it("nie dodaje separatora poniżej tysiąca", () => {
+        expect(formatMoney(99999)).toBe("999,99");
+        expect(formatMoney(0)).toBe("0,00");
+    });
 });

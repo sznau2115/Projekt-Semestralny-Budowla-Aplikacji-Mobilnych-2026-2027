@@ -1,15 +1,17 @@
 import { useCallback, useState } from "react";
-import { Button, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { Button, FlatList, Pressable, StyleSheet, View } from "react-native";
 import {
     Stack,
     useFocusEffect,
     useLocalSearchParams,
     useRouter,
 } from "expo-router";
+import { Text } from "../../components/Themed";
 import { getCollection } from "../../db/collectionRepository";
 import { listItemsByCollection } from "../../db/itemRepository";
 import { formatMinor } from "../../domain/money";
 import { sumValueMinor } from "../../domain/summary";
+import { colors } from "../../theme";
 import { Collection, Item } from "../../types";
 
 export default function CollectionDetailScreen() {
@@ -81,16 +83,16 @@ export default function CollectionDetailScreen() {
             ListEmptyComponent={<Text>Brak przedmiotów w tej kolekcji.</Text>}
             renderItem={({ item }) => (
                 <Pressable
-                     style={styles.row}
+                    style={styles.row}
                     onPress={() =>
                         router.push({
-                            pathname: "/items/details/[id]", // było "/items/[id]"
-                                params: { id: item.id },
-            })
-        }
-    >
+                            pathname: "/items/details/[id]",
+                            params: { id: item.id },
+                        })
+                    }
+                >
                     <Text style={styles.name}>{item.name}</Text>
-                    <Text>
+                    <Text style={styles.meta}>
                         {formatMinor(item.valueMinor)} zł · {item.dateAcquired}
                     </Text>
                 </Pressable>
@@ -113,12 +115,17 @@ export default function CollectionDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-    screen: { flex: 1, backgroundColor: "#f0f4ff" },
+    screen: { flex: 1, backgroundColor: colors.background },
     content: { padding: 16, paddingBottom: 48 },
-    empty: { flex: 1, padding: 16, backgroundColor: "#f0f4ff" },
-    description: { marginBottom: 8, color: "#445" },
+    empty: { flex: 1, padding: 16, backgroundColor: colors.background },
+    description: { marginBottom: 8, color: colors.textMuted },
     summary: { fontSize: 16, fontWeight: "600", marginBottom: 12 },
-    row: { paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+    row: {
+        paddingVertical: 12,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: colors.border,
+    },
     name: { fontSize: 18, fontWeight: "600" },
+    meta: { color: colors.textMuted },
     footer: { marginTop: 16 },
 });

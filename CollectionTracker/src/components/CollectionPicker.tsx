@@ -1,4 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "./Themed";
+import { colors } from "../theme";
 
 type Option = { id: string; name: string };
 
@@ -19,7 +21,7 @@ export default function CollectionPicker({ options, selectedId, onSelect }: Prop
                         onPress={() => onSelect(o.id)}
                         style={[styles.chip, active && styles.chipActive]}
                     >
-                        <Text style={active ? styles.textActive : styles.text}>{o.name}</Text>
+                        <Text style={active ? styles.textActive : undefined}>{o.name}</Text>
                     </Pressable>
                 );
             })}
@@ -34,10 +36,9 @@ const styles = StyleSheet.create({
         paddingHorizontal: 12,
         borderRadius: 16,
         borderWidth: 1,
-        borderColor: "#c7d0e8",
-        backgroundColor: "#fff",
+        borderColor: colors.border,
+        backgroundColor: colors.surface,
     },
-    chipActive: { backgroundColor: "#2f6fed", borderColor: "#2f6fed" },
-    text: { color: "#223" },
-    textActive: { color: "#fff", fontWeight: "600" },
+    chipActive: { backgroundColor: colors.accent, borderColor: colors.accent },
+    textActive: { color: colors.accentText, fontWeight: "600" },
 });

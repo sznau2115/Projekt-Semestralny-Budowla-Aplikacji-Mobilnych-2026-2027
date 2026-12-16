@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
+import { Text, TextInput } from "../../components/Themed";
 import { CollectionSummary, listCollectionSummaries } from "../../db/collectionRepository";
 import { listItems } from "../../db/itemRepository";
 import {
@@ -11,6 +12,7 @@ import {
 } from "../../domain/itemQuery";
 import { formatMinor } from "../../domain/money";
 import { sumValueMinor } from "../../domain/summary";
+import { colors } from "../../theme";
 import { Item } from "../../types";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -27,7 +29,7 @@ function Chip(props: { label: string; active: boolean; onPress: () => void }) {
             onPress={props.onPress}
             style={[styles.chip, props.active && styles.chipActive]}
         >
-            <Text style={props.active ? styles.chipTextActive : styles.chipText}>
+            <Text style={props.active ? styles.chipTextActive : undefined}>
                 {props.label}
             </Text>
         </Pressable>
@@ -76,7 +78,6 @@ export default function AllItemsScreen() {
     function onDateChange(which: "dateFrom" | "dateTo", text: string) {
         if (which === "dateFrom") setDateFromText(text);
         else setDateToText(text);
-        // filtr działa dopiero, gdy wpisana jest pełna data RRRR-MM-DD
         update({ [which]: DATE_RE.test(text.trim()) ? text.trim() : null });
     }
 
@@ -154,9 +155,7 @@ export default function AllItemsScreen() {
                         {SORT_OPTIONS.map((o) => (
                             <Chip
                                 key={o.field}
-                                label={
-                                    o.label + (query.sortField === o.field ? arrow : "")
-                                }
+                                label={o.label + (query.sortField === o.field ? arrow : "")}
                                 active={query.sortField === o.field}
                                 onPress={() => onSortPress(o.field)}
                             />
@@ -176,13 +175,13 @@ export default function AllItemsScreen() {
                     style={styles.row}
                     onPress={() =>
                         router.push({
-                             pathname: "/items/details/[id]",
+                            pathname: "/items/details/[id]",
                             params: { id: item.id },
-})
+                        })
                     }
                 >
                     <Text style={styles.name}>{item.name}</Text>
-                    <Text>
+                    <Text style={styles.meta}>
                         {formatMinor(item.valueMinor)} zł · {item.dateAcquired} ·{" "}
                         {collectionName.get(item.parentId) ?? "?"}
                     </Text>
@@ -193,12 +192,12 @@ export default function AllItemsScreen() {
 }
 
 const styles = StyleSheet.create({
-    screen: { flex: 1, backgroundColor: "#f0f4ff" },
+    screen: { flex: 1, backgroundColor: colors.background },
     content: { padding: 16, paddingBottom: 48 },
     input: {
-        backgroundColor: "#fff",
+        backgroundColor: colors.surface,
         borderWidth: 1,
-        borderColor: "#c7d0e8",
+        borderColor: colors.border,
         borderRadius: 8,
         padding: 10,
     },
@@ -209,15 +208,19 @@ const styles = StyleSheet.create({
         paddingHorizontal: 12,
         borderRadius: 16,
         borderWidth: 1,
-        borderColor: "#c7d0e8",
-        backgroundColor: "#fff",
+        borderColor: colors.border,
+        backgroundColor: colors.surface,
     },
-    chipActive: { backgroundColor: "#2f6fed", borderColor: "#2f6fed" },
-    chipText: { color: "#223" },
-    chipTextActive: { color: "#fff", fontWeight: "600" },
+    chipActive: { backgroundColor: colors.accent, borderColor: colors.accent },
+    chipTextActive: { color: colors.accentText, fontWeight: "600" },
     dates: { flexDirection: "row", gap: 8 },
     dateInput: { flex: 1 },
     summary: { fontSize: 16, fontWeight: "600", marginTop: 16, marginBottom: 8 },
-    row: { paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+    row: {
+        paddingVertical: 12,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: colors.border,
+    },
     name: { fontSize: 18, fontWeight: "600" },
+    meta: { color: colors.textMuted },
 });

@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { Button, ScrollView, StyleSheet, Text, TextInput } from "react-native";
+import { Button, ScrollView, StyleSheet } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { Text, TextInput } from "../../components/Themed";
 import { createItem } from "../../db/itemRepository";
 import { todayIso } from "../../domain/dates";
 import { FieldErrors, validateItemInput } from "../../domain/validation";
+import { colors } from "../../theme";
 
 export default function NewItemScreen() {
     const router = useRouter();
@@ -79,15 +81,15 @@ export default function NewItemScreen() {
 }
 
 const styles = StyleSheet.create({
-    screen: { flex: 1, backgroundColor: "#f0f4ff" },
+    screen: { flex: 1, backgroundColor: colors.background },
     content: { padding: 16, paddingBottom: 48 },
     label: { fontSize: 16, fontWeight: "600", marginTop: 12, marginBottom: 4 },
     input: {
-        backgroundColor: "#fff",
+        backgroundColor: colors.surface,
         borderWidth: 1,
-        borderColor: "#c7d0e8",
+        borderColor: colors.border,
         borderRadius: 8,
         padding: 10,
     },
-    error: { color: "#c0392b", marginTop: 4 },
+    error: { color: colors.danger, marginTop: 4 },
 });

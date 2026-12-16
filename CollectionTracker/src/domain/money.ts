@@ -14,3 +14,8 @@ export function formatMinor(minor: number): string {
     const grosze = String(minor % 100).padStart(2, "0");
     return `${zloty},${grosze}`;
 }
+export function formatMoney(minor: number): string {
+    const [zloty, grosze] = formatMinor(minor).split(",");
+    const grouped = zloty.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0");
+    return `${grouped},${grosze}`;
+}

@@ -1,9 +1,11 @@
 import { useCallback, useState } from "react";
-import { Button, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Button, ScrollView, StyleSheet, View } from "react-native";
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { Text } from "../../../components/Themed";
 import { getCollection } from "../../../db/collectionRepository";
 import { getItem } from "../../../db/itemRepository";
 import { formatMinor } from "../../../domain/money";
+import { colors } from "../../../theme";
 import { Collection, Item } from "../../../types";
 
 function Field(props: { label: string; value: string }) {
@@ -78,11 +80,11 @@ export default function ItemDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
-    screen: { flex: 1, backgroundColor: "#f0f4ff" },
+    screen: { flex: 1, backgroundColor: colors.background },
     content: { padding: 16, paddingBottom: 48 },
-    empty: { flex: 1, padding: 16, backgroundColor: "#f0f4ff" },
+    empty: { flex: 1, padding: 16, backgroundColor: colors.background },
     field: { marginBottom: 16 },
-    label: { fontSize: 14, color: "#556", marginBottom: 2 },
+    label: { fontSize: 14, color: colors.textMuted, marginBottom: 2 },
     value: { fontSize: 20, fontWeight: "600" },
     buttons: { marginTop: 8 },
 });

@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { validateCollectionInput } from "../../../domain/collectionValidation";
-import { createCollection } from "../../../db/collectionRepository";
+import { Alert, Button, ScrollView, StyleSheet, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { Text, TextInput } from "../../../components/Themed";
 import {
     deleteCollection,
     getCollection,
     updateCollection,
 } from "../../../db/collectionRepository";
+import { validateCollectionInput } from "../../../domain/collectionValidation";
+import { colors } from "../../../theme";
 
 export default function EditCollectionScreen() {
     const router = useRouter();
@@ -37,14 +38,14 @@ export default function EditCollectionScreen() {
     }, [id]);
 
     async function onSave() {
-            const result = validateCollectionInput({ name, description });
-            if (!result.ok) {
-                setError(result.errors.name ?? null);
-                return;
-            }
-            await createCollection(result.value.name, result.value.description);
-            router.back();
+        const result = validateCollectionInput({ name, description });
+        if (!result.ok) {
+            setError(result.errors.name ?? null);
+            return;
         }
+        await updateCollection(id, result.value.name, result.value.description);
+        router.back();
+    }
 
     function onDelete() {
         Alert.alert("Usunąć kolekcję?", `„${name}” zostanie usunięta.`, [
@@ -68,7 +69,11 @@ export default function EditCollectionScreen() {
         ]);
     }
 
-    if (loaded && !found) {
+    if (!loaded) {
+        return <View style={styles.empty} />;
+    }
+
+    if (!found) {
         return (
             <View style={styles.empty}>
                 <Text>Nie znaleziono kolekcji.</Text>
@@ -109,25 +114,25 @@ export default function EditCollectionScreen() {
 
             <View style={styles.buttons}>
                 <Button title="Zapisz zmiany" onPress={onSave} />
-                <Button title="Usuń kolekcję" color="#c0392b" onPress={onDelete} />
+                <Button title="Usuń kolekcję" color={colors.danger} onPress={onDelete} />
             </View>
         </ScrollView>
     );
 }
 
 const styles = StyleSheet.create({
-    screen: { flex: 1, backgroundColor: "#f0f4ff" },
+    screen: { flex: 1, backgroundColor: colors.background },
     content: { padding: 16, paddingBottom: 48 },
-    empty: { flex: 1, padding: 16, backgroundColor: "#f0f4ff" },
+    empty: { flex: 1, padding: 16, backgroundColor: colors.background },
     label: { fontSize: 16, fontWeight: "600", marginTop: 12, marginBottom: 4 },
     input: {
-        backgroundColor: "#fff",
+        backgroundColor: colors.surface,
         borderWidth: 1,
-        borderColor: "#c7d0e8",
+        borderColor: colors.border,
         borderRadius: 8,
         padding: 10,
     },
     multiline: { minHeight: 80, textAlignVertical: "top" },
-    error: { color: "#c0392b", marginTop: 4 },
+    error: { color: colors.danger, marginTop: 4 },
     buttons: { marginTop: 24, gap: 12 },
 });

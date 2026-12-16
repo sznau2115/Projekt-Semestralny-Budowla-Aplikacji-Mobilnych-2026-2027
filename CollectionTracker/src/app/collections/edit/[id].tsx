@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Alert, Button, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { validateCollectionInput } from "../../../domain/collectionValidation";
+import { createCollection } from "../../../db/collectionRepository";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import {
     deleteCollection,
@@ -35,13 +37,14 @@ export default function EditCollectionScreen() {
     }, [id]);
 
     async function onSave() {
-        if (name.trim() === "") {
-            setError("Nazwa jest wymagana.");
-            return;
+            const result = validateCollectionInput({ name, description });
+            if (!result.ok) {
+                setError(result.errors.name ?? null);
+                return;
+            }
+            await createCollection(result.value.name, result.value.description);
+            router.back();
         }
-        await updateCollection(id, name, description);
-        router.back();
-    }
 
     function onDelete() {
         Alert.alert("Usunąć kolekcję?", `„${name}” zostanie usunięta.`, [

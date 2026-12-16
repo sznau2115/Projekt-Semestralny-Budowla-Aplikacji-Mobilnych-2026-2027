@@ -20,7 +20,9 @@ async function migrate(db: SQLite.SQLiteDatabase): Promise<void> {
         `);
         version = 2;
     }
-    await db.execAsync(`PRAGMA user_version = ${LATEST_VERSION}`);
+    if (version !== (row?.user_version ?? 0)) {
+        await db.execAsync(`PRAGMA user_version = ${LATEST_VERSION}`);
+    }
 }
 
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
@@ -29,6 +31,8 @@ export function getDb(): Promise<SQLite.SQLiteDatabase> {
     if (dbPromise === null) {
         dbPromise = (async () => {
             const db = await SQLite.openDatabaseAsync("collectiontracker.db");
+            // dla każdego połączenia, nie tylko przy tworzeniu tabel
+            await db.execAsync("PRAGMA foreign_keys = ON;");
             await migrate(db);
             return db;
         })();

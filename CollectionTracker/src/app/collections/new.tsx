@@ -1,99 +1,63 @@
 import { useState } from "react";
-import {
-    Button,
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-} from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { createItem } from "../../db/itemRepository";
-import { todayIso } from "../../domain/dates";
-import { FieldErrors, validateItemInput } from "../../domain/validation";
+import { Button, ScrollView, StyleSheet, Text, TextInput } from "react-native";
+import { useRouter } from "expo-router";
+import { createCollection } from "../../db/collectionRepository";
+import { validateCollectionInput } from "../../domain/collectionValidation";
 
-export default function NewItemScreen() {
+export default function NewCollectionScreen() {
     const router = useRouter();
-    const insets = useSafeAreaInsets();
-    const { collectionId } = useLocalSearchParams<{ collectionId: string }>();
-
     const [name, setName] = useState("");
-    const [value, setValue] = useState("");
-    const [dateAcquired, setDateAcquired] = useState(todayIso());
-    const [errors, setErrors] = useState<FieldErrors>({});
+    const [description, setDescription] = useState("");
+    const [error, setError] = useState<string | null>(null);
 
     async function onSave() {
-        const result = validateItemInput({
-            name,
-            value,
-            dateAcquired,
-            parentId: collectionId ?? null,
-        });
+        const result = validateCollectionInput({ name, description });
         if (!result.ok) {
-            setErrors(result.errors);
+            setError(result.errors.name ?? null);
             return;
         }
-        await createItem(result.value);
+        await createCollection(result.value.name, result.value.description);
         router.back();
     }
 
     return (
-        <KeyboardAvoidingView
-            style={styles.flex}
-            behavior={Platform.OS === "ios" ? "padding" : undefined}
+        <ScrollView
+            style={styles.screen}
+            contentContainerStyle={styles.content}
+            contentInsetAdjustmentBehavior="automatic"
+            automaticallyAdjustKeyboardInsets
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
         >
-            <ScrollView
-                 style={styles.flex}
-                    contentInsetAdjustmentBehavior="automatic"
-                    contentContainerStyle={[styles.content, { paddingBottom: 16 + insets.bottom }]}
-                    keyboardShouldPersistTaps="handled"
->
-                <Text style={styles.label}>Nazwa *</Text>
-                <TextInput
-                    style={styles.input}
-                    value={name}
-                    onChangeText={setName}
-                    placeholder="np. Moneta 1 zł 1923"
-                />
-                {errors.name ? <Text style={styles.error}>{errors.name}</Text> : null}
+            <Text style={styles.label}>Nazwa *</Text>
+            <TextInput
+                style={styles.input}
+                value={name}
+                onChangeText={(t) => {
+                    setName(t);
+                    setError(null);
+                }}
+                placeholder="np. Monety"
+            />
+            {error !== null ? <Text style={styles.error}>{error}</Text> : null}
 
-                <Text style={styles.label}>Wartość (zł) *</Text>
-                <TextInput
-                    style={styles.input}
-                    value={value}
-                    onChangeText={setValue}
-                    placeholder="np. 12,50"
-                    keyboardType="decimal-pad"
-                />
-                {errors.value ? <Text style={styles.error}>{errors.value}</Text> : null}
+            <Text style={styles.label}>Opis</Text>
+            <TextInput
+                style={[styles.input, styles.multiline]}
+                value={description}
+                onChangeText={setDescription}
+                placeholder="opcjonalnie"
+                multiline
+            />
 
-                <Text style={styles.label}>Data nabycia *</Text>
-                <TextInput
-                    style={styles.input}
-                    value={dateAcquired}
-                    onChangeText={setDateAcquired}
-                    placeholder="RRRR-MM-DD"
-                    autoCapitalize="none"
-                />
-                {errors.dateAcquired ? (
-                    <Text style={styles.error}>{errors.dateAcquired}</Text>
-                ) : null}
-
-                {errors.parentId ? (
-                    <Text style={styles.error}>{errors.parentId}</Text>
-                ) : null}
-
-                <Button title="Zapisz" onPress={onSave} />
-            </ScrollView>
-        </KeyboardAvoidingView>
+            <Button title="Zapisz" onPress={onSave} />
+        </ScrollView>
     );
 }
 
 const styles = StyleSheet.create({
-    flex: { flex: 1, backgroundColor: "#f0f4ff" },
-    content: { padding: 16 },
+    screen: { flex: 1, backgroundColor: "#f0f4ff" },
+    content: { padding: 16, paddingBottom: 48 },
     label: { fontSize: 16, fontWeight: "600", marginTop: 12, marginBottom: 4 },
     input: {
         backgroundColor: "#fff",
@@ -102,5 +66,6 @@ const styles = StyleSheet.create({
         borderRadius: 8,
         padding: 10,
     },
+    multiline: { minHeight: 80, textAlignVertical: "top" },
     error: { color: "#c0392b", marginTop: 4 },
 });

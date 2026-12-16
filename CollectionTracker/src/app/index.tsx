@@ -51,6 +51,10 @@ export default function CollectionListScreen() {
                         title="Dodaj kolekcję"
                         onPress={() => router.push("/collections/new")}
                     />
+                    <Button
+                        title="Wszystkie przedmioty"
+                         onPress={() => router.push("/items")}
+                    />
                 </View>
             }
         />

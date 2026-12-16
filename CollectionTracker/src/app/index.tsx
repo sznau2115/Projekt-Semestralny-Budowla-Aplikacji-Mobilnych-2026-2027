@@ -1,11 +1,13 @@
 import { useCallback, useState } from "react";
-import { Button, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { Button, FlatList, Pressable, StyleSheet, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
+import { Text } from "../components/Themed";
 import {
     CollectionSummary,
     listCollectionSummaries,
 } from "../db/collectionRepository";
 import { formatMinor } from "../domain/money";
+import { colors } from "../theme";
 
 export default function CollectionListScreen() {
     const router = useRouter();
@@ -40,7 +42,7 @@ export default function CollectionListScreen() {
                     }
                 >
                     <Text style={styles.name}>{item.name}</Text>
-                    <Text>
+                    <Text style={styles.meta}>
                         {item.itemCount} przedm. · {formatMinor(item.totalValueMinor)} zł
                     </Text>
                 </Pressable>
@@ -48,12 +50,12 @@ export default function CollectionListScreen() {
             ListFooterComponent={
                 <View style={styles.footer}>
                     <Button
-                        title="Dodaj kolekcję"
-                        onPress={() => router.push("/collections/new")}
+                        title="Wszystkie przedmioty"
+                        onPress={() => router.push("/items")}
                     />
                     <Button
-                        title="Wszystkie przedmioty"
-                         onPress={() => router.push("/items")}
+                        title="Dodaj kolekcję"
+                        onPress={() => router.push("/collections/new")}
                     />
                 </View>
             }
@@ -62,9 +64,14 @@ export default function CollectionListScreen() {
 }
 
 const styles = StyleSheet.create({
-    screen: { flex: 1, backgroundColor: "#f0f4ff" },
+    screen: { flex: 1, backgroundColor: colors.background },
     content: { padding: 16, paddingBottom: 48 },
-    row: { paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+    row: {
+        paddingVertical: 12,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: colors.border,
+    },
     name: { fontSize: 18, fontWeight: "600" },
-    footer: { marginTop: 16 },
+    meta: { color: colors.textMuted },
+    footer: { marginTop: 16, gap: 12 },
 });

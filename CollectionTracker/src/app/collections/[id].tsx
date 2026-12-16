@@ -81,14 +81,14 @@ export default function CollectionDetailScreen() {
             ListEmptyComponent={<Text>Brak przedmiotów w tej kolekcji.</Text>}
             renderItem={({ item }) => (
                 <Pressable
-                    style={styles.row}
+                     style={styles.row}
                     onPress={() =>
                         router.push({
-                            pathname: "/items/[id]",
-                            params: { id: item.id },
-                        })
-                    }
-                >
+                            pathname: "/items/details/[id]", // było "/items/[id]"
+                                params: { id: item.id },
+            })
+        }
+    >
                     <Text style={styles.name}>{item.name}</Text>
                     <Text>
                         {formatMinor(item.valueMinor)} zł · {item.dateAcquired}

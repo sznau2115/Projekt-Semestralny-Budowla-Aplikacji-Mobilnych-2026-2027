@@ -175,7 +175,10 @@ export default function AllItemsScreen() {
                 <Pressable
                     style={styles.row}
                     onPress={() =>
-                        router.push({ pathname: "/items/[id]", params: { id: item.id } })
+                        router.push({
+                             pathname: "/items/details/[id]",
+                            params: { id: item.id },
+})
                     }
                 >
                     <Text style={styles.name}>{item.name}</Text>

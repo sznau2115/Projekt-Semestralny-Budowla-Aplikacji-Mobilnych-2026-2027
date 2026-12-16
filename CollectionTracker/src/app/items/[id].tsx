@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Alert, Button, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import CollectionPicker from "../../components/CollectionPicker";
+import { CollectionSummary, listCollectionSummaries } from "../../db/collectionRepository";
 import { deleteItem, getItem, updateItem } from "../../db/itemRepository";
 import { formatMinor } from "../../domain/money";
 import { FieldErrors, validateItemInput } from "../../domain/validation";
@@ -11,22 +13,26 @@ export default function EditItemScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
 
     const [item, setItem] = useState<Item | null>(null);
+    const [collections, setCollections] = useState<CollectionSummary[]>([]);
     const [loaded, setLoaded] = useState(false);
     const [name, setName] = useState("");
     const [value, setValue] = useState("");
     const [dateAcquired, setDateAcquired] = useState("");
+    const [parentId, setParentId] = useState<string | null>(null);
     const [errors, setErrors] = useState<FieldErrors>({});
 
     useEffect(() => {
         let active = true;
         (async () => {
-            const found = await getItem(id);
+            const [found, cols] = await Promise.all([getItem(id), listCollectionSummaries()]);
             if (!active) return;
+            setCollections(cols);
             if (found) {
                 setItem(found);
                 setName(found.name);
                 setValue(formatMinor(found.valueMinor));
                 setDateAcquired(found.dateAcquired);
+                setParentId(found.parentId);
             }
             setLoaded(true);
         })();
@@ -37,12 +43,7 @@ export default function EditItemScreen() {
 
     async function onSave() {
         if (item === null) return;
-        const result = validateItemInput({
-            name,
-            value,
-            dateAcquired,
-            parentId: item.parentId,
-        });
+        const result = validateItemInput({ name, value, dateAcquired, parentId });
         if (!result.ok) {
             setErrors(result.errors);
             return;
@@ -66,7 +67,11 @@ export default function EditItemScreen() {
         ]);
     }
 
-    if (loaded && item === null) {
+    if (!loaded) {
+        return <View style={styles.empty} />;
+    }
+
+    if (item === null) {
         return (
             <View style={styles.empty}>
                 <Text>Nie znaleziono przedmiotu.</Text>
@@ -109,6 +114,14 @@ export default function EditItemScreen() {
             {errors.dateAcquired ? (
                 <Text style={styles.error}>{errors.dateAcquired}</Text>
             ) : null}
+
+            <Text style={styles.label}>Kolekcja *</Text>
+            <CollectionPicker
+                options={collections}
+                selectedId={parentId}
+                onSelect={setParentId}
+            />
+            {errors.parentId ? <Text style={styles.error}>{errors.parentId}</Text> : null}
 
             <View style={styles.buttons}>
                 <Button title="Zapisz zmiany" onPress={onSave} />

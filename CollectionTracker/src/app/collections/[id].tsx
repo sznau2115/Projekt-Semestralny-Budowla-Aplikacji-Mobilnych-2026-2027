@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Alert, Button, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { Button, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import {
     Stack,
     useFocusEffect,
@@ -7,7 +7,7 @@ import {
     useRouter,
 } from "expo-router";
 import { getCollection } from "../../db/collectionRepository";
-import { deleteItem, listItemsByCollection } from "../../db/itemRepository";
+import { listItemsByCollection } from "../../db/itemRepository";
 import { formatMinor } from "../../domain/money";
 import { sumValueMinor } from "../../domain/summary";
 import { Collection, Item } from "../../types";
@@ -17,12 +17,14 @@ export default function CollectionDetailScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
     const [collection, setCollection] = useState<Collection | null>(null);
     const [items, setItems] = useState<Item[]>([]);
+    const [loaded, setLoaded] = useState(false);
 
     const load = useCallback(async () => {
         const c = await getCollection(id);
         const list = await listItemsByCollection(id);
         setCollection(c);
         setItems(list);
+        setLoaded(true);
     }, [id]);
 
     useFocusEffect(
@@ -31,18 +33,8 @@ export default function CollectionDetailScreen() {
         }, [load]),
     );
 
-    function confirmDelete(item: Item) {
-        Alert.alert(item.name, "Co zrobić z tym przedmiotem?", [
-            { text: "Anuluj", style: "cancel" },
-            {
-                text: "Usuń",
-                style: "destructive",
-                onPress: async () => {
-                    await deleteItem(item.id);
-                    await load();
-                },
-            },
-        ]);
+    if (!loaded) {
+        return <View style={styles.empty} />;
     }
 
     if (collection === null) {
@@ -62,7 +54,22 @@ export default function CollectionDetailScreen() {
             keyExtractor={(i) => i.id}
             ListHeaderComponent={
                 <View>
-                    <Stack.Screen options={{ title: collection.name }} />
+                    <Stack.Screen
+                        options={{
+                            title: collection.name,
+                            headerRight: () => (
+                                <Button
+                                    title="Edytuj"
+                                    onPress={() =>
+                                        router.push({
+                                            pathname: "/collections/edit/[id]",
+                                            params: { id },
+                                        })
+                                    }
+                                />
+                            ),
+                        }}
+                    />
                     {collection.description ? (
                         <Text style={styles.description}>{collection.description}</Text>
                     ) : null}
@@ -73,7 +80,15 @@ export default function CollectionDetailScreen() {
             }
             ListEmptyComponent={<Text>Brak przedmiotów w tej kolekcji.</Text>}
             renderItem={({ item }) => (
-                <Pressable style={styles.row} onPress={() => confirmDelete(item)}>
+                <Pressable
+                    style={styles.row}
+                    onPress={() =>
+                        router.push({
+                            pathname: "/items/[id]",
+                            params: { id: item.id },
+                        })
+                    }
+                >
                     <Text style={styles.name}>{item.name}</Text>
                     <Text>
                         {formatMinor(item.valueMinor)} zł · {item.dateAcquired}

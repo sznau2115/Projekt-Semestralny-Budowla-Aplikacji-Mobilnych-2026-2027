@@ -10,9 +10,9 @@ import {
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { createItem } from "../db/itemRepository";
-import { todayIso } from "../domain/dates";
-import { FieldErrors, validateItemInput } from "../domain/validation";
+import { createItem } from "../../db/itemRepository";
+import { todayIso } from "../../domain/dates";
+import { FieldErrors, validateItemInput } from "../../domain/validation";
 
 export default function NewItemScreen() {
     const router = useRouter();

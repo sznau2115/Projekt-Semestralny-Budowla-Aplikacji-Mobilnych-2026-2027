@@ -7,6 +7,7 @@ export default function RootLayout() {
             <Stack.Screen name="collections/new" options={{ title: "Nowa kolekcja" }} />
             <Stack.Screen name="collections/[id]" options={{ title: "Kolekcja" }} />
             <Stack.Screen name="items/new" options={{ title: "Nowy przedmiot" }} />
+            <Stack.Screen name="collections/edit/[id]" options={{ title: "Edytuj kolekcję" }} />
         </Stack>
     );
 }
